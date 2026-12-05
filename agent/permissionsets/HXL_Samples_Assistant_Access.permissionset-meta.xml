@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <agentAccesses>
+        <agentName>HXL_Samples_Assistant</agentName>
+        <enabled>true</enabled>
+    </agentAccesses>
+    <description
+  >Access to the HXL Samples Assistant employee agent in Lightning. Deploy after the agent is published, the agent must exist. Combine with HXL Collection User and HXL Collection Samples.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>HXL Samples Assistant Access</label>
+</PermissionSet>
