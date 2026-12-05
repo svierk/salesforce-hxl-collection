@@ -1,0 +1,15 @@
+# Configuration of the Salesforce Code Analyzer, run by the Code Review step of
+# .github/workflows/ci.yml. Findings of Moderate severity or higher fail the job;
+# all findings are uploaded as a SARIF report to the Security tab.
+#
+# Options reference:
+# https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/config-custom.html
+
+rules:
+  pmd:
+    # The tools and the HxlView types they return are global on purpose: Lightning
+    # types resolve the Apex classes they reference across namespaces (see the
+    # HXL Hero skill, references/apex-tools.md). Kept visible as Low instead of
+    # failing every review on a required modifier.
+    AvoidGlobalModifier:
+      severity: Low
