@@ -1,0 +1,5 @@
+{
+  "title": "HXL Card",
+  "description": "An HxlView.Card as action output in Agentforce, rendered by hxlCardWidget",
+  "lightning:type": "@apexClassType/c__HxlView$Card"
+}

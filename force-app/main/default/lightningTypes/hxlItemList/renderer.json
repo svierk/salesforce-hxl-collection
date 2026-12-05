@@ -1,0 +1,24 @@
+{
+  "renderer": {
+    "componentOverrides": {
+      "$": {
+        "definition": "@widget/c/hxlItemListWidget",
+        "attributes": {
+          "title": "{!$attrs.title}",
+          "subtitle": "{!$attrs.subtitle}",
+          "badge": "{!$attrs.badge}",
+          "message": "{!$attrs.message}",
+          "hasSubtitle": "{!$attrs.hasSubtitle}",
+          "hasBadge": "{!$attrs.hasBadge}",
+          "hasMessage": "{!$attrs.hasMessage}",
+          "isError": "{!$attrs.isError}",
+          "hasItems": "{!$attrs.hasItems}",
+          "hasActions": "{!$attrs.hasActions}",
+          "isRanked": "{!$attrs.isRanked}",
+          "items": "{!$attrs.items}",
+          "actions": "{!$attrs.actions}"
+        }
+      }
+    }
+  }
+}

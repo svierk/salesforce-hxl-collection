@@ -1,0 +1,24 @@
+{
+  "renderer": {
+    "componentOverrides": {
+      "$": {
+        "definition": "@widget/c/hxlCardWidget",
+        "attributes": {
+          "title": "{!$attrs.outputValues.view.title}",
+          "subtitle": "{!$attrs.outputValues.view.subtitle}",
+          "badge": "{!$attrs.outputValues.view.badge}",
+          "initials": "{!$attrs.outputValues.view.initials}",
+          "hasSubtitle": "{!$attrs.outputValues.view.hasSubtitle}",
+          "hasBadge": "{!$attrs.outputValues.view.hasBadge}",
+          "hasFields": "{!$attrs.outputValues.view.hasFields}",
+          "message": "{!$attrs.outputValues.view.message}",
+          "hasMessage": "{!$attrs.outputValues.view.hasMessage}",
+          "isError": "{!$attrs.outputValues.view.isError}",
+          "hasActions": "{!$attrs.outputValues.view.hasActions}",
+          "fields": "{!$attrs.outputValues.view.fields}",
+          "actions": "{!$attrs.outputValues.view.actions}"
+        }
+      }
+    }
+  }
+}
