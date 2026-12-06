@@ -1,0 +1,21 @@
+{
+  "renderer": {
+    "componentOverrides": {
+      "$": {
+        "definition": "@widget/c/hxlStatsWidget",
+        "attributes": {
+          "title": "{!$attrs.outputValues.view.title}",
+          "caption": "{!$attrs.outputValues.view.caption}",
+          "hasCaption": "{!$attrs.outputValues.view.hasCaption}",
+          "hasStats": "{!$attrs.outputValues.view.hasStats}",
+          "message": "{!$attrs.outputValues.view.message}",
+          "hasMessage": "{!$attrs.outputValues.view.hasMessage}",
+          "isError": "{!$attrs.outputValues.view.isError}",
+          "hasActions": "{!$attrs.outputValues.view.hasActions}",
+          "stats": "{!$attrs.outputValues.view.stats}",
+          "actions": "{!$attrs.outputValues.view.actions}"
+        }
+      }
+    }
+  }
+}

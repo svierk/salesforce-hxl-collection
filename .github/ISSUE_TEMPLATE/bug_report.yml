@@ -1,0 +1,55 @@
+name: 🐞 Bug report
+description: Report a problem with a widget, the HxlView contract, a sample or the setup.
+title: '[Bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to file a bug report! Please fill out the sections below so we can reproduce and fix the issue.
+  - type: input
+    id: part
+    attributes:
+      label: Affected part
+      description: Which widget, view, sample tool or script is affected?
+      placeholder: e.g. hxlCardWidget
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      multiple: true
+      options:
+        - Claude
+        - ChatGPT
+        - Slackbot
+        - Agentforce panel
+        - Setup or deployment
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `npm run setup -- --target-org ...`
+        2. Ask Claude "..."
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        - Org type: Scratch / Sandbox / Developer Edition
+        - Salesforce release and API version: Winter '27, 68.0
+    validations:
+      required: false

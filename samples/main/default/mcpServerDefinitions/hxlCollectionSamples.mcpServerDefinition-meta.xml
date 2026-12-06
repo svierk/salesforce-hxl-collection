@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<McpServerDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>HXL Collection Samples</masterLabel>
+    <description
+  >Sample tools of the Salesforce HXL Collection: top accounts, the opportunities closing next, an account card and pipeline stats, rendered by the collection's widgets.</description>
+    <tools>
+        <toolName>getTopAccounts</toolName>
+        <toolTitle>Get Top Accounts</toolTitle>
+        <descriptionOverride
+    >Ranks accounts by annual revenue, optionally for one industry such as Retail, Banking or Technology. Leave the industry empty for all industries. Use it for questions like "Who are our biggest customers?" or "Top accounts in Retail". Send exactly one object in inputs: the result renders as a widget only for a single request. To compare industries, call the tool once for each.</descriptionOverride>
+        <readOnly>true</readOnly>
+        <destructive>false</destructive>
+        <idempotent>true</idempotent>
+        <openWorld>false</openWorld>
+        <returnDirect>false</returnDirect>
+        <uiResource>hxlItemList</uiResource>
+        <apiDefinition>
+            <apiSource>API_CATALOG</apiSource>
+            <apiIdentifier>aa:apex-HxlSampleTopAccounts</apiIdentifier>
+            <operation>HxlSampleTopAccounts</operation>
+        </apiDefinition>
+    </tools>
+    <tools>
+        <toolName>getNextOpportunities</toolName>
+        <toolTitle>Get Next Opportunities</toolTitle>
+        <descriptionOverride
+    >Lists the open opportunities that close next, optionally for one account (name or part of it). Leave the account empty for every account. Use it for questions like "What closes next?" or "Open deals of Northwind". Send exactly one object in inputs: the result renders as a widget only for a single request. For several accounts, call the tool once for each.</descriptionOverride>
+        <readOnly>true</readOnly>
+        <destructive>false</destructive>
+        <idempotent>true</idempotent>
+        <openWorld>false</openWorld>
+        <returnDirect>false</returnDirect>
+        <uiResource>hxlItemList</uiResource>
+        <apiDefinition>
+            <apiSource>API_CATALOG</apiSource>
+            <apiIdentifier>aa:apex-HxlSampleNextOpportunities</apiIdentifier>
+            <operation>HxlSampleNextOpportunities</operation>
+        </apiDefinition>
+    </tools>
+    <tools>
+        <toolName>getAccountCard</toolName>
+        <toolTitle>Get Account Card</toolTitle>
+        <descriptionOverride
+    >Shows one account with industry, revenue, owner and its open opportunities. The account is a name or part of it and is required. Use it for questions like "Tell me about Northwind" or "Show the Fabrikam account". Send exactly one object in inputs: the result renders as a widget only for a single request. For several accounts, call the tool once for each.</descriptionOverride>
+        <readOnly>true</readOnly>
+        <destructive>false</destructive>
+        <idempotent>true</idempotent>
+        <openWorld>false</openWorld>
+        <returnDirect>false</returnDirect>
+        <uiResource>hxlCard</uiResource>
+        <apiDefinition>
+            <apiSource>API_CATALOG</apiSource>
+            <apiIdentifier>aa:apex-HxlSampleAccountCard</apiIdentifier>
+            <operation>HxlSampleAccountCard</operation>
+        </apiDefinition>
+    </tools>
+    <tools>
+        <toolName>getPipelineStats</toolName>
+        <toolTitle>Get Pipeline Stats</toolTitle>
+        <descriptionOverride
+    >Shows the key figures of the sales pipeline: open pipeline, deals closing in the next 30 days, revenue won this year and the win rate, with the change against last year. Optional industry such as Retail; leave it empty for all industries. Use it for questions like "How is our pipeline?" or "Pipeline stats for Retail". Send exactly one object in inputs: the result renders as a widget only for a single request. To compare industries, call the tool once for each.</descriptionOverride>
+        <readOnly>true</readOnly>
+        <destructive>false</destructive>
+        <idempotent>true</idempotent>
+        <openWorld>false</openWorld>
+        <returnDirect>false</returnDirect>
+        <uiResource>hxlStats</uiResource>
+        <apiDefinition>
+            <apiSource>API_CATALOG</apiSource>
+            <apiIdentifier>aa:apex-HxlSamplePipelineStats</apiIdentifier>
+            <operation>HxlSamplePipelineStats</operation>
+        </apiDefinition>
+    </tools>
+    <resources>
+        <resourceName>hxlItemList</resourceName>
+        <resourceUri>ui://widget/lightningType/c__hxlItemListMcp</resourceUri>
+        <resourceTitle>HXL Item List</resourceTitle>
+        <description
+    >Renders any tool result of type HxlView.ItemListResult with the hxlItemListWidget HXL widget.</description>
+    </resources>
+    <resources>
+        <resourceName>hxlCard</resourceName>
+        <resourceUri>ui://widget/lightningType/c__hxlCardMcp</resourceUri>
+        <resourceTitle>HXL Card</resourceTitle>
+        <description>Renders any tool result of type HxlView.CardResult with the hxlCardWidget HXL widget.</description>
+    </resources>
+    <resources>
+        <resourceName>hxlStats</resourceName>
+        <resourceUri>ui://widget/lightningType/c__hxlStatsMcp</resourceUri>
+        <resourceTitle>HXL Stats</resourceTitle>
+        <description
+    >Renders any tool result of type HxlView.StatsResult with the hxlStatsWidget HXL widget.</description>
+    </resources>
+</McpServerDefinition>

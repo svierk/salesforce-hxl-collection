@@ -1,0 +1,5 @@
+{
+  "title": "HXL Stats",
+  "description": "An HxlView.Stats as action output in Agentforce, rendered by hxlStatsWidget",
+  "lightning:type": "@apexClassType/c__HxlView$Stats"
+}

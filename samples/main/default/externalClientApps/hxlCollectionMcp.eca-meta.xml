@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ExternalClientApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>hxl-collection@example.com</contactEmail>
+    <description
+  >Lets MCP clients such as Claude sign users in to the HXL Collection Samples MCP server, so the sample tools run as the user who asks.</description>
+    <distributionState>Local</distributionState>
+    <isProtected>false</isProtected>
+    <label>HXL Collection MCP</label>
+</ExternalClientApplication>

@@ -1,0 +1,83 @@
+{
+  "title": "HXL Card",
+  "description": "One record: a header with avatar and badge, label and value rows, and actions. Renders HxlView.Card.",
+  "type": "object",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "description": "Name of the record",
+          "lightning:type": "lightning__textType"
+        },
+        "subtitle": {
+          "title": "Subtitle",
+          "description": "Caption under the name",
+          "lightning:type": "lightning__textType"
+        },
+        "badge": {
+          "title": "Badge",
+          "description": "Badge next to the name, such as a status",
+          "lightning:type": "lightning__textType"
+        },
+        "initials": {
+          "title": "Initials",
+          "description": "Initials for the avatar",
+          "lightning:type": "lightning__textType"
+        },
+        "hasSubtitle": {
+          "title": "Has Subtitle",
+          "description": "True when the subtitle is shown",
+          "lightning:type": "lightning__booleanType"
+        },
+        "hasBadge": {
+          "title": "Has Badge",
+          "description": "True when the badge is shown",
+          "lightning:type": "lightning__booleanType"
+        },
+        "hasFields": {
+          "title": "Has Fields",
+          "description": "True when there is at least one field",
+          "lightning:type": "lightning__booleanType"
+        },
+        "message": {
+          "title": "Message",
+          "description": "Shown instead of the content when there is none, or as an error",
+          "lightning:type": "lightning__textType"
+        },
+        "hasMessage": {
+          "title": "Has Message",
+          "description": "True when the message is shown",
+          "lightning:type": "lightning__booleanType"
+        },
+        "isError": {
+          "title": "Is Error",
+          "description": "True when the message is an error",
+          "lightning:type": "lightning__booleanType"
+        },
+        "hasActions": {
+          "title": "Has Actions",
+          "description": "True when there is at least one action",
+          "lightning:type": "lightning__booleanType"
+        },
+        "fields": {
+          "title": "Fields",
+          "description": "Label and value rows",
+          "lightning:type": "lightning__listType",
+          "items": {
+            "lightning:type": "@apexClassType/c__HxlView$Field"
+          }
+        },
+        "actions": {
+          "title": "Actions",
+          "description": "Buttons under the card, at most one primary",
+          "lightning:type": "lightning__listType",
+          "items": {
+            "lightning:type": "@apexClassType/c__HxlView$Action"
+          }
+        }
+      }
+    }
+  }
+}

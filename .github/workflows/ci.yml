@@ -1,0 +1,152 @@
+name: Validation
+
+# Validates every change in two steps. Static Checks run everywhere, forks
+# included: Prettier, the Salesforce Code Analyzer, the HXL chain check of the
+# HXL Hero skill, the generated Lightning types and the tests of the scripts.
+# Scratch Org CI then runs the kit's reusable workflow in a fresh scratch org:
+# deploy the collection, the samples and the sample agent, assign the permission
+# sets, seed the sample data, publish the agent and run the Apex tests. The
+# scratch org is always deleted again; nothing is deployed anywhere else.
+# Org Checks reports both under one name for the branch ruleset.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Least-privilege token: this workflow only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Static Checks
+    runs-on: ubuntu-latest
+    # Read the repository, plus write the Code Analyzer results back as a SARIF
+    # report (required by the Upload SARIF step).
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false # the GITHUB_TOKEN is not needed after the checkout - don't leave it in .git/config
+
+      # NODE_VERSION_OVERRIDE is a repository variable; unset it to fall back
+      # to engines.node from package.json, populate it to pin a version
+      # without touching this workflow file.
+      - name: Select Node Version
+        uses: svierk/get-node-version@v1.6.0
+        with:
+          node-version: ${{ vars.NODE_VERSION_OVERRIDE }}
+
+      - name: Install Dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check Generated Lightning Types
+        run: npm run types:check
+
+      - name: Test Scripts
+        run: npm run test:scripts
+
+      # Installed before the Code Review, which runs the Code Analyzer as a
+      # plugin of the SF CLI.
+      - name: Install SF CLI
+        uses: svierk/sfdx-cli-setup@v1.2.0
+
+      # Prettier fails the job, and so does any Code Analyzer finding of
+      # Moderate severity or higher. All findings, including the Low and Info
+      # ones below the threshold, are reported in the Security tab.
+      - name: Code Review
+        uses: svierk/sfdx-code-review@v1.1.1
+        with:
+          code-analyzer: 'true'
+          prettier: 'true'
+          eslint: 'false'
+          workspace: force-app,samples
+          config-file: code-analyzer.yml
+          output-file: results.sarif
+          severity-threshold: '3'
+          prettier-command: npm run prettier:verify
+
+      # Pull requests from forks get a read-only token, which cannot upload.
+      # Also runs when Prettier failed the Code Review, as long as the Code
+      # Analyzer wrote its report.
+      - name: Upload SARIF
+        if: ${{ !cancelled() && hashFiles('results.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: github/codeql-action/upload-sarif@v4.39.5
+        with:
+          sarif_file: results.sarif
+
+      # The HXL Hero's checker - widget bindings, renderers, response types, MCP
+      # tools, permission sets, sign-in - from a pinned release of the skill.
+      # Checked out after the Code Review, so Prettier never sees its files.
+      # Dependabot does not update this ref: raise it with each HXL Hero release.
+      - name: Checkout HXL Hero
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: svierk/salesforce-skills
+          ref: hxl-hero--v0.3.0
+          path: .hxl-hero
+          sparse-checkout: plugins/hxl-hero/skills/salesforce-hxl-hero/scripts
+          persist-credentials: false
+
+      - name: Check HXL Chain
+        run: node .hxl-hero/plugins/hxl-hero/skills/salesforce-hxl-hero/scripts/hxl-check.mjs . --errors-only
+
+  # A pull request from a fork has no access to the secrets, so it stays with
+  # the static checks. Dependabot and pushes to main stay out as well: each run
+  # takes one of the Dev Hub's five active scratch orgs, a dependency update
+  # does not change the Apex, and a merged change has already passed here.
+  scratch-org:
+    name: Scratch Org
+    needs: static
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    # New pushes wait instead of cancelling: a cancelled run has already used
+    # up its scratch org.
+    concurrency:
+      group: scratch-org-${{ github.ref }}
+      cancel-in-progress: false
+    uses: svierk/salesforce-devops-starter-kit/.github/workflows/scratch-org-ci.yml@v1.9.0
+    with:
+      # The Dev Hub logs in through an external client app, which the scratch org
+      # signup can't replicate - the CLI's own connected app sets up the new org.
+      signup-connected-app: PlatformCLI
+      # One deploy of the collection, the samples and the agent's authoring
+      # bundle - the Metadata API orders them. HXL is turned on by the scratch
+      # org definition, before anything deploys.
+      source-dir: force-app,samples,agent/aiAuthoringBundles
+      definition-file: config/project-scratch-def.json
+      permission-sets: HXL_Collection_User,HXL_Collection_Samples
+      apex-file-path: ./scripts/apex/seed-samples.apex
+      # The permission set granting access to the agent needs the published
+      # agent, so it deploys after the publish, from outside source-dir.
+      agent-post-publish-dir: agent/permissionsets
+    secrets:
+      SFDX_CONSUMER_KEY: ${{ secrets.SFDX_CONSUMER_KEY }}
+      SFDX_JWT_SECRET_KEY: ${{ secrets.SFDX_JWT_SECRET_KEY }}
+      SFDX_USERNAME: ${{ secrets.SFDX_USERNAME }}
+
+  # The name of a reusable workflow's check differs between a run and a skip,
+  # so a required check on it would wait forever on forks and Dependabot. This
+  # job always reports under one name and passes when the scratch org was skipped.
+  org-checks:
+    name: Org Checks
+    needs: scratch-org
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check Scratch Org
+        env:
+          RESULT: ${{ needs.scratch-org.result }}
+        run: |
+          echo "Scratch Org: $RESULT"
+          [ "$RESULT" = success ] || [ "$RESULT" = skipped ]

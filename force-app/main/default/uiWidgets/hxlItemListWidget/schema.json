@@ -1,0 +1,83 @@
+{
+  "title": "HXL Item List",
+  "description": "A ranked or plain list with a badge, an empty state and actions. Renders HxlView.ItemList.",
+  "type": "object",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "description": "Heading of the list",
+          "lightning:type": "lightning__textType"
+        },
+        "subtitle": {
+          "title": "Subtitle",
+          "description": "Caption under the heading",
+          "lightning:type": "lightning__textType"
+        },
+        "badge": {
+          "title": "Badge",
+          "description": "Badge next to the heading, such as a period or a filter",
+          "lightning:type": "lightning__textType"
+        },
+        "message": {
+          "title": "Message",
+          "description": "Shown instead of the items when there are none, or as an error",
+          "lightning:type": "lightning__textType"
+        },
+        "hasSubtitle": {
+          "title": "Has Subtitle",
+          "description": "True when the subtitle is shown",
+          "lightning:type": "lightning__booleanType"
+        },
+        "hasBadge": {
+          "title": "Has Badge",
+          "description": "True when the badge is shown",
+          "lightning:type": "lightning__booleanType"
+        },
+        "hasMessage": {
+          "title": "Has Message",
+          "description": "True when the message is shown",
+          "lightning:type": "lightning__booleanType"
+        },
+        "isError": {
+          "title": "Is Error",
+          "description": "True when the message is an error",
+          "lightning:type": "lightning__booleanType"
+        },
+        "hasItems": {
+          "title": "Has Items",
+          "description": "True when there is at least one item",
+          "lightning:type": "lightning__booleanType"
+        },
+        "hasActions": {
+          "title": "Has Actions",
+          "description": "True when there is at least one action",
+          "lightning:type": "lightning__booleanType"
+        },
+        "isRanked": {
+          "title": "Is Ranked",
+          "description": "True when the items show their rank",
+          "lightning:type": "lightning__booleanType"
+        },
+        "items": {
+          "title": "Items",
+          "description": "The rows of the list",
+          "lightning:type": "lightning__listType",
+          "items": {
+            "lightning:type": "@apexClassType/c__HxlView$Item"
+          }
+        },
+        "actions": {
+          "title": "Actions",
+          "description": "Buttons under the list, at most one primary",
+          "lightning:type": "lightning__listType",
+          "items": {
+            "lightning:type": "@apexClassType/c__HxlView$Action"
+          }
+        }
+      }
+    }
+  }
+}
