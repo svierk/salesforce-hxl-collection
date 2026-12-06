@@ -109,8 +109,11 @@ jobs:
     name: Scratch Org
     needs: static
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    uses: svierk/salesforce-devops-starter-kit/.github/workflows/scratch-org-ci.yml@v1.8.1
+    uses: svierk/salesforce-devops-starter-kit/.github/workflows/scratch-org-ci.yml@feat/scratch-org-signup-app
     with:
+      # The Dev Hub logs in through an external client app, which the scratch org
+      # signup can't replicate - the CLI's own connected app sets up the new org.
+      signup-connected-app: PlatformCLI
       # One deploy of the collection, the samples and the agent's authoring
       # bundle - the Metadata API orders them. HXL is turned on by the scratch
       # org definition, before anything deploys.
