@@ -1,0 +1,61 @@
+# Dependabot keeps this repository's dependencies current on its own:
+#
+#   * npm            - the project tooling (Prettier and its Apex and XML plugins)
+#   * github-actions - every action pinned in .github/workflows, the DevOps
+#                      Starter Kit's building blocks and reusable workflow
+#                      included (each `uses:` reference is pinned to an exact
+#                      release tag, so an update is always an explicit,
+#                      reviewable change of that pin)
+#
+# The HXL Hero checkout in ci.yml is pinned by `ref:`, which Dependabot does not
+# see - raise it by hand with each HXL Hero release.
+#
+# Updates are grouped into one pull request per ecosystem and merged by
+# .github/workflows/dependabot-auto-merge.yml once the required checks pass, so
+# the Validation workflow - including the scratch org - is the quality gate.
+#
+# Options reference:
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+      prefix-development: 'chore(deps-dev)'
+    cooldown:
+      # Let a release settle before adopting it - a compromised or broken
+      # version is usually pulled within a few days. Security updates are not
+      # affected by this.
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      dependencies:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+  - package-ecosystem: 'github-actions'
+    directory: '/' # for this ecosystem "/" means .github/workflows
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '05:00'
+      timezone: 'Europe/Berlin'
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: 'chore(deps)'
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns:
+          - '*'

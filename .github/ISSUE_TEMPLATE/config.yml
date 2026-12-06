@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 HXL Developer Guide
+    url: https://developer.salesforce.com/docs/platform/hxl/
+    about: How the Headless Experience Layer works, its prerequisites and channels.
+  - name: 🦸 HXL Hero skill
+    url: https://github.com/svierk/salesforce-skills
+    about: Build, ship and fix your own HXL widgets and tools with Claude Code.

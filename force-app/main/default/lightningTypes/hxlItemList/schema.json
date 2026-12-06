@@ -1,0 +1,5 @@
+{
+  "title": "HXL Item List",
+  "description": "An HxlView.ItemList as action output in Agentforce, rendered by hxlItemListWidget",
+  "lightning:type": "@apexClassType/c__HxlView$ItemList"
+}

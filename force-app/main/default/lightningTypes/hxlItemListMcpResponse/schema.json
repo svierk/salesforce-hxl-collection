@@ -1,0 +1,16 @@
+{
+  "title": "HXL Item List Response",
+  "description": "Output values of an action that returns HxlView.ItemListResult",
+  "type": "object",
+  "lightning:type": "lightning__objectType",
+  "lightning:tags": [
+    "mcp"
+  ],
+  "unevaluatedProperties": false,
+  "properties": {
+    "view": {
+      "title": "View",
+      "lightning:type": "@apexClassType/c__HxlView$ItemList"
+    }
+  }
+}

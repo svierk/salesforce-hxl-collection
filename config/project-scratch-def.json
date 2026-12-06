@@ -1,0 +1,23 @@
+{
+  "orgName": "Salesforce HXL Collection",
+  "edition": "Developer",
+  "language": "en_US",
+  "features": ["EnableSetPasswordInApi", "Einstein1AIPlatform"],
+  "settings": {
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    },
+    "myDomainSettings": {
+      "useEdge": true
+    },
+    "uiWidgetSettings": {
+      "hxlEnabled": true
+    },
+    "einsteinGptSettings": {
+      "enableEinsteinGptPlatform": true
+    },
+    "agentPlatformSettings": {
+      "enableAgentPlatform": true
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "salesforce-hxl-collection",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Reusable Salesforce Headless Experience Layer (HXL) widgets for Claude, ChatGPT, Slackbot and Agentforce, on a shared Apex view-model contract",
+  "author": {
+    "name": "Sebastiano Schwarz",
+    "url": "https://github.com/svierk"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "26.x.x",
+    "npm": "11.x.x"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "types:generate": "node scripts/generate-view-types.mjs",
+    "types:check": "node scripts/generate-view-types.mjs --check",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
+    "prettier": "prettier --write \"**/*.{cls,trigger,json,md,xml,yaml,yml,mjs}\"",
+    "prettier:verify": "prettier --list-different \"**/*.{cls,trigger,json,md,xml,yaml,yml,mjs}\""
+  },
+  "devDependencies": {
+    "@prettier/plugin-xml": "^3.4.2",
+    "prettier": "^3.10.2",
+    "prettier-plugin-apex": "^2.4.0"
+  }
+}

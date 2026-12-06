@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<UiWidgetBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>HXL Card</masterLabel>
+    <description
+  >One record: a header with avatar and badge, label and value rows, and actions. Renders HxlView.Card.</description>
+    <widgetType>JSON</widgetType>
+</UiWidgetBundle>

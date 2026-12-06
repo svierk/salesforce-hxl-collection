@@ -1,0 +1,29 @@
+# Salesforce CLI
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+
+# Tokens of mcp-try and other local sign-ins - never commit
+.mcp-token.json
+*.token.json
+
+# Node
+node_modules/
+coverage/
+
+# OS and editors
+.DS_Store
+.idea/
+*.log
+
+# JWT keys and auth files of the CI login - never commit
+server.key
+server.crt
+*.key
+authFile.json
+
+# CI output and the HXL Hero checkout of the Static Checks
+results.sarif
+tests/
+.hxl-hero/

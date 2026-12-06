@@ -1,0 +1,282 @@
+{
+  "type": "lightning__agentforceWidget",
+  "contentBody": {
+    "widgetBody": {
+      "definition": "tile/widget",
+      "children": [
+        {
+          "definition": "tile/column",
+          "children": [
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "sm"
+              },
+              "children": [
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!$attrs.title}",
+                    "variant": "h3"
+                  }
+                },
+                {
+                  "definition": "tile/badge",
+                  "meta": {
+                    "if": "{!$attrs.hasBadge}"
+                  },
+                  "attributes": {
+                    "label": "{!$attrs.badge}",
+                    "variant": "primary"
+                  }
+                }
+              ]
+            },
+            {
+              "definition": "tile/text",
+              "meta": {
+                "if": "{!$attrs.hasSubtitle}"
+              },
+              "attributes": {
+                "text": "{!$attrs.subtitle}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/callout",
+              "meta": {
+                "if": "{!AND($attrs.hasMessage, NOT($attrs.isError))}"
+              },
+              "attributes": {
+                "title": "{!$attrs.message}",
+                "variant": "info"
+              }
+            },
+            {
+              "definition": "tile/callout",
+              "meta": {
+                "if": "{!$attrs.isError}"
+              },
+              "attributes": {
+                "title": "{!$attrs.message}",
+                "variant": "error"
+              }
+            },
+            {
+              "definition": "tile/column",
+              "meta": {
+                "if": "{!$attrs.hasItems}"
+              },
+              "attributes": {
+                "gap": "sm"
+              },
+              "children": [
+                {
+                  "definition": "tile/row",
+                  "meta": {
+                    "forEach": "{!$attrs.items}",
+                    "forItem": "$item"
+                  },
+                  "attributes": {
+                    "justify": "between"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/row",
+                      "attributes": {
+                        "gap": "sm"
+                      },
+                      "children": [
+                        {
+                          "definition": "tile/text",
+                          "meta": {
+                            "if": "{!$attrs.isRanked}"
+                          },
+                          "attributes": {
+                            "text": "{!$item.rank}",
+                            "variant": "h4"
+                          }
+                        },
+                        {
+                          "definition": "tile/avatar",
+                          "attributes": {
+                            "initials": "{!$item.initials}",
+                            "alt": "{!$item.title}",
+                            "size": "sm",
+                            "shape": "square"
+                          }
+                        },
+                        {
+                          "definition": "tile/column",
+                          "attributes": {
+                            "gap": "none"
+                          },
+                          "children": [
+                            {
+                              "definition": "tile/text",
+                              "attributes": {
+                                "text": "{!$item.title}",
+                                "weight": "semibold"
+                              }
+                            },
+                            {
+                              "definition": "tile/text",
+                              "meta": {
+                                "if": "{!$item.hasSubtitle}"
+                              },
+                              "attributes": {
+                                "text": "{!$item.subtitle}",
+                                "variant": "caption",
+                                "color": "muted"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "definition": "tile/row",
+                      "attributes": {
+                        "gap": "sm"
+                      },
+                      "children": [
+                        {
+                          "definition": "tile/badge",
+                          "meta": {
+                            "if": "{!$item.hasBadge}"
+                          },
+                          "attributes": {
+                            "label": "{!$item.badge}"
+                          }
+                        },
+                        {
+                          "definition": "tile/text",
+                          "meta": {
+                            "if": "{!$item.hasValue}"
+                          },
+                          "attributes": {
+                            "text": "{!$item.value}",
+                            "variant": "h5"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "definition": "tile/separator",
+              "meta": {
+                "if": "{!$attrs.hasActions}"
+              }
+            },
+            {
+              "definition": "tile/row",
+              "meta": {
+                "if": "{!$attrs.hasActions}"
+              },
+              "attributes": {
+                "gap": "sm",
+                "isWrapped": true
+              },
+              "children": [
+                {
+                  "definition": "tile/row",
+                  "meta": {
+                    "forEach": "{!$attrs.actions}",
+                    "forItem": "$action"
+                  },
+                  "attributes": {
+                    "gap": "none"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/button",
+                      "meta": {
+                        "if": "{!AND($action.isPrimary, $action.isLink)}"
+                      },
+                      "attributes": {
+                        "label": "{!$action.label}",
+                        "actions": {
+                          "click": [
+                            {
+                              "definition": "action/openLink",
+                              "attributes": {
+                                "url": "{!$action.url}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "definition": "tile/button",
+                      "meta": {
+                        "if": "{!AND($action.isPrimary, $action.isMessage)}"
+                      },
+                      "attributes": {
+                        "label": "{!$action.label}",
+                        "actions": {
+                          "click": [
+                            {
+                              "definition": "action/sendMessage",
+                              "attributes": {
+                                "content": "{!$action.message}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "definition": "tile/button",
+                      "meta": {
+                        "if": "{!AND(NOT($action.isPrimary), $action.isLink)}"
+                      },
+                      "attributes": {
+                        "label": "{!$action.label}",
+                        "variant": "secondary",
+                        "actions": {
+                          "click": [
+                            {
+                              "definition": "action/openLink",
+                              "attributes": {
+                                "url": "{!$action.url}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "definition": "tile/button",
+                      "meta": {
+                        "if": "{!AND(NOT($action.isPrimary), $action.isMessage)}"
+                      },
+                      "attributes": {
+                        "label": "{!$action.label}",
+                        "variant": "secondary",
+                        "actions": {
+                          "click": [
+                            {
+                              "definition": "action/sendMessage",
+                              "attributes": {
+                                "content": "{!$action.message}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

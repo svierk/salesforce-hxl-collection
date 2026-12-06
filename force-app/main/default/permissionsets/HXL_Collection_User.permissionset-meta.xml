@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>HxlFormat</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>HxlView</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description
+  >Access to the view-model classes of the Salesforce HXL Collection, for every user of a tool built on them.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>HXL Collection User</label>
+</PermissionSet>

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/svierk/salesforce-skills/main/schemas/salesforce-devops.schema.json
+#
+# How work happens in this repository - read by the DevOps skills and by new contributors.
+# An open-source collection without a production org: every pull request is validated in a
+# fresh scratch org (Scratch Org CI from the Salesforce DevOps Starter Kit), nothing is deployed.
+version: 1
+blueprint: B3
+environments: [main]
+base: main
+branches:
+  feature: feat/{slug}
+items:
+  tracker: github
+commits:
+  style: conventional
+  item: none
+development:
+  org: scratch-org
+  retrieve: cli
+promotion:
+  tool: none
