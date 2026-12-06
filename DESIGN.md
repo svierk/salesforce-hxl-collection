@@ -107,13 +107,14 @@ Built from the [Salesforce DevOps Starter Kit](https://github.com/svierk/salesfo
 | Scratch org CI (push to `main`, pull requests from the repo) | reusable `scratch-org-ci.yml` → `sfdx-create-scratch-org`, `sfdx-deploy`, `sfdx-assign-permissions`, `sfdx-apex-execute`, `sfdx-agent-deploy`, `sfdx-run-tests`, `sfdx-delete-scratch-org` | `definition-file: config/project-scratch-def.json`, `permission-sets: HXL_Collection_User, HXL_Collection_Samples`, `apex-file-path: ./scripts/apex/seed-samples.apex`, `agent-post-publish-dir: agent/permissionsets` |
 | Docs                                                         | `docs.yml` as in the LWC collection                                                                                                                                                        | -                                                                                                                                                                                                                      |
 
-Settled when the repository was set up (kit v1.8.1):
+Settled when the repository was set up (kit v1.9.0):
 
 - `scratch-org-ci.yml` takes a list in `source-dir`: `force-app,samples,agent/aiAuthoringBundles` in one deploy, which the Metadata API orders.
 - `sfdx-agent-deploy` publishes an authoring bundle by its API name, which the CLI finds only in a package directory - so `agent` is the third one. Its permission set comes in through `agent-post-publish-dir: agent/permissionsets`, outside `source-dir`. A plain deploy of the whole project would deploy that permission set before the agent exists; `npm run setup` is the way to install.
 - The Code Analyzer keeps `AvoidGlobalModifier` at Low: the tools and the `HxlView` types are `global` because Lightning types resolve them across namespaces.
 - CI does not activate the MCP server (`McpServerAccess`) - Apex tests and the agent need no active server, and an org opened to MCP clients is not needed in CI.
-- Dev Hub: the personal Dev Hub behind the LWC collection's org, with its JWT secrets.
+- Dev Hub: the personal Dev Hub behind the LWC collection's org, with its JWT secrets. Its connected app was migrated to an external client app, which the scratch org signup can't replicate - without `signup-connected-app: PlatformCLI` the org is created, but the CLI can't log in to it (`External client app is not installed in this org`), and the org blocks one of the Dev Hub's five active scratch orgs until it expires. Kit v1.9.0 added the input for this.
+- The CLI publishes an authoring bundle only from the default package directory; since kit v1.9.0 (`sfdx-agent-deploy` v1.1.1) the agent publishes from `agent/` as well.
 
 ### Commits
 
