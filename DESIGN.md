@@ -191,6 +191,8 @@ plus one `<tools>` entry with `<uiResource>hxlItemList</uiResource>` in its MCP 
 
 - The contract is `HxlView`; its version is the collection's major version. `v0.x` while HXL is beta - breaking changes allowed, listed in the release notes.
 - Every release names the Salesforce release and API version it was verified on (`docs/verified.md`); a new Salesforce release gets a re-verification pass of every widget before the next tag.
+- **Next: Spring '27.** Sandbox preview from 9 January 2027, production upgrades on 16 January, 6 February and 20 February 2027. Re-verify in a scratch org with `"release": "preview"` in its definition while the preview runs: `npm run setup`, every sample through `mcp-try render` (light, dark, empty) and the sample agent in the panel - then name Spring '27 in the release.
+- **Channels.** README's channel table says which channels were checked, and how. ChatGPT and Slackbot are not yet; a release that verifies one updates the table.
 
 ## Spike results
 
@@ -232,7 +234,11 @@ The script refuses production orgs and never changes the default org. Org-wide c
 
 ## Open questions
 
-- **Q2 - Starter set.** `ItemList`, `Card` and `Stats` exist - the v0.1 set. Candidates for v0.2: `Table`, `Progress`/status, `Choice` (turn-based, from Four in a Row - needs the state-on-server pattern and a step number).
+- **Q2 - Starter set.** `ItemList`, `Card` and `Stats` exist - the v0.1 set. Candidates for v0.2: `Table`, `Progress`/status, `Choice` (turn-based, from Four in a Row - needs the state-on-server pattern and a step number). From the HXL guide's references (December 2026):
+  - `Table` maps onto `tile/table`. Its column types format numbers, currencies, percentages and dates in the renderer - against the rule "no formulas over values, format in Apex" unless the renderer's locale proves right in every channel (`FORMATNUMBER` did not). The safe start: text columns filled by `HxlFormat`. A cell holds a number or a text of up to 255 characters.
+  - `Progress` maps onto `tile/progress` (bar or ring).
+  - Pictures (a photo on `Card`, a logo on `Item`) need a public host with a Trusted URL and PNG, JPEG, GIF or WebP - Salesforce files and links into the org need sign-in and do not render. Until then the avatars stay initials.
+  - Only components the reference lists as GA or Beta; Developer Preview components (the playground shows more) stay out of the collection.
 - ~~Q3 - Links per channel~~ - **resolved by a Trusted URL** (link probe, 5 December 2026). Agentforce replaces every absolute link in an action's output with `URL_Redacted` unless a Trusted URL (`CspTrustedSite`) covers its host; MCP clients receive links unchanged. Probed with the same action in both channels:
 
   | Link in the output                                        | MCP                     | Agentforce, no Trusted URL | Agentforce, Trusted URL for the host              |
@@ -241,8 +247,11 @@ The script refuses production orgs and never changes the default org. Org-wide c
   | `https://<org>.lightning.force.com/lightning/r/<Id>/view` | ✅                      | ❌ `URL_Redacted`          | ✅ only with its own entry - matching is per host |
   | `/lightning/r/<Id>/view`                                  | ❌ no host for a client | ✅                         | ✅                                                |
 
+  The HXL guide adds that a Trusted URL also makes Salesforce provision the MCP server's Content Security Policy for the host - documented for images, not checked for this entry, whose CSP directives are all off. Verify both channels again when a view gets pictures from My Domain.
+
   Telling the channels apart in Apex does not work: `System.Request.getCurrent().getQuiddity()` is `INVOCABLE_ACTION` in both. **Decision:** `HxlView.openRecord` keeps the absolute My Domain URL, and the Agentforce channel needs one Trusted URL for the org's My Domain, with every CSP directive off (it only marks the host as trusted). The endpoint differs per org, so `scripts/setup.mjs` creates it from `URL.getOrgDomainUrl()` rather than shipping it as metadata; `docs/channels.md` documents it for teams. This also explains Polyglot Arcade's `.salesforce.app` link that survived: that org has a Trusted URL for `https://*.salesforce.app`.
 
 - **Q4 - CI inputs.** The two `[verify]` points in [CI](#ci).
 - **Q5 - HXL Hero integration.** The skill gets a "reuse first" step that offers a collection view before it builds a chain by hand. `hxl-check` already accepts shared envelope types.
-- ~~Q6 - Packaging~~ - decided: deploy-only like the LWC collection; no unlocked package.
+- ~~Q6 - Packaging~~ - decided: deploy-only like the LWC collection; no unlocked package. Salesforce says it is working on making widgets and MCP server definitions packageable for partners (Partners Guide, September 2026) - look at it again when that ships.
+- **Q7 - Playground links.** The HXL Playground (`headlessexperiencelayer.com`, `#widget/local`) shares a widget as a link that carries its whole definition. A link per widget in its README, with mock data from a sample, would let people try a widget without an org - to decide once the docs site exists.
