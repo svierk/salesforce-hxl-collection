@@ -7,6 +7,7 @@ name: Validation
 # deploy the collection, the samples and the sample agent, assign the permission
 # sets, seed the sample data, publish the agent and run the Apex tests. The
 # scratch org is always deleted again; nothing is deployed anywhere else.
+# Org Checks reports both under one name for the branch ruleset.
 
 on:
   push:
@@ -18,12 +19,6 @@ on:
 # Least-privilege token: this workflow only reads the repository.
 permissions:
   contents: read
-
-# A new push to a pull request replaces its running validation, so superseded
-# runs give their scratch org back early.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   static:
@@ -102,13 +97,23 @@ jobs:
       - name: Check HXL Chain
         run: node .hxl-hero/plugins/hxl-hero/skills/salesforce-hxl-hero/scripts/hxl-check.mjs . --errors-only
 
-  # Pull requests from forks have no access to secrets, so they stop after the
-  # static checks. Everything else - pushes, manual runs, pull requests from
-  # this repository including Dependabot's - validates in a scratch org.
+  # A pull request from a fork has no access to the secrets, so it stays with
+  # the static checks. Dependabot and pushes to main stay out as well: each run
+  # takes one of the Dev Hub's five active scratch orgs, a dependency update
+  # does not change the Apex, and a merged change has already passed here.
   scratch-org:
     name: Scratch Org
     needs: static
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    # New pushes wait instead of cancelling: a cancelled run has already used
+    # up its scratch org.
+    concurrency:
+      group: scratch-org-${{ github.ref }}
+      cancel-in-progress: false
     uses: svierk/salesforce-devops-starter-kit/.github/workflows/scratch-org-ci.yml@v1.9.0
     with:
       # The Dev Hub logs in through an external client app, which the scratch org
@@ -128,3 +133,20 @@ jobs:
       SFDX_CONSUMER_KEY: ${{ secrets.SFDX_CONSUMER_KEY }}
       SFDX_JWT_SECRET_KEY: ${{ secrets.SFDX_JWT_SECRET_KEY }}
       SFDX_USERNAME: ${{ secrets.SFDX_USERNAME }}
+
+  # The name of a reusable workflow's check differs between a run and a skip,
+  # so a required check on it would wait forever on forks and Dependabot. This
+  # job always reports under one name and passes when the scratch org was skipped.
+  org-checks:
+    name: Org Checks
+    needs: scratch-org
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check Scratch Org
+        env:
+          RESULT: ${{ needs.scratch-org.result }}
+        run: |
+          echo "Scratch Org: $RESULT"
+          [ "$RESULT" = success ] || [ "$RESULT" = skipped ]
