@@ -25,6 +25,19 @@ An Apex invocable action returns a **view** - a list, a record card or a row of 
 
 Every view has an empty and an error state and up to one primary action - a link or a follow-up message to the client.
 
+## Channels
+
+The widgets are built for every channel HXL supports. What has been checked so far, on Winter '27:
+
+| Channel                           | Status                                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Claude                            | ✅ All three widgets through the MCP renderer that Claude embeds (`mcp-try render`) - light, dark and empty |
+| Agentforce panel (employee agent) | ✅ The item list in the panel; all three widgets through the sample agent, a card on every turn             |
+| ChatGPT                           | ⏳ Not yet verified - connects like Claude, through the same MCP server                                     |
+| Slackbot                          | ⏳ Not yet verified - Slackbot with [Block Kit](https://docs.slack.dev/block-kit/) renders no HXL widgets   |
+
+A channel counts as verified once the widgets rendered in it. A preview in the [HXL Playground](https://www.headlessexperiencelayer.com) does not count.
+
 ## A tool in a few lines
 
 ```apex

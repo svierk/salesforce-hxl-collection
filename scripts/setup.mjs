@@ -99,7 +99,7 @@ export function trustedUrlXml(endpointUrl) {
     <canAccessCamera>false</canAccessCamera>
     <canAccessMicrophone>false</canAccessMicrophone>
     <context>All</context>
-    <description>Keeps record links of the HXL Collection's widgets in Agentforce output - without it the panel shows URL_Redacted. No CSP directive is opened.</description>
+    <description>Keeps record links of the HXL Collection's widgets in Agentforce output - without it the panel shows URL_Redacted. Opens no CSP directive in Lightning.</description>
     <endpointUrl>${endpointUrl}</endpointUrl>
     <isActive>true</isActive>
     <isApplicableToConnectSrc>false</isApplicableToConnectSrc>
@@ -280,6 +280,9 @@ function main(argv) {
   }
 
   // 6. Trusted URL for My Domain - keeps record links in Agentforce output.
+  //    Its CSP directives stay off. The HXL guide adds that a Trusted URL also
+  //    makes Salesforce provision the MCP server's Content Security Policy for
+  //    the host (documented for images) - not checked for this entry.
   if (!args.skipTrustedUrl) {
     step(`Trusted URL ${display.instanceUrl}`, () => {
       const existing = query(
