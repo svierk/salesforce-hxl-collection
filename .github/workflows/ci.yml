@@ -109,7 +109,7 @@ jobs:
     name: Scratch Org
     needs: static
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    uses: svierk/salesforce-devops-starter-kit/.github/workflows/scratch-org-ci.yml@feat/scratch-org-signup-app
+    uses: svierk/salesforce-devops-starter-kit/.github/workflows/scratch-org-ci.yml@v1.9.0
     with:
       # The Dev Hub logs in through an external client app, which the scratch org
       # signup can't replicate - the CLI's own connected app sets up the new org.
