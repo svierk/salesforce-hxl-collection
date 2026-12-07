@@ -114,7 +114,7 @@ jobs:
     concurrency:
       group: scratch-org-${{ github.ref }}
       cancel-in-progress: false
-    uses: svierk/salesforce-devops-starter-kit/.github/workflows/scratch-org-ci.yml@v1.9.0
+    uses: svierk/salesforce-devops-starter-kit/.github/workflows/scratch-org-ci.yml@v1.10.0
     with:
       # The Dev Hub logs in through an external client app, which the scratch org
       # signup can't replicate - the CLI's own connected app sets up the new org.
