@@ -71,7 +71,19 @@ npm run setup -- --target-org <alias> [--enable-hxl] [--activate]
 
 The setup is safe to run again: it checks the org first and only changes what is missing. It refuses production orgs and never changes your default org. Org-wide changes are opt-in or named in its output - `--enable-hxl` accepts the HXL beta terms, `--activate` opens the org to MCP clients, and a Trusted URL for the org's My Domain keeps record links working in the Agentforce panel (`--skip-trusted-url` to leave it out).
 
-At the end it prints the MCP server URL and the OAuth client ID to connect Claude or another MCP client. A new External Client App can take up to 30 minutes before sign-in works.
+At the end it prints the MCP server URL and the OAuth client ID to connect Claude or another MCP client. An External Client App created before December 2026 keeps working until December 8, 2027; the setup leaves it untouched. Do not delete it, because it cannot be created again.
+
+### Connect Claude
+
+Since December 2026, Salesforce accepts no new External Client App with the MCP scope. In a new org the setup prints no client ID; register the client as an agent instead, and Salesforce creates its app:
+
+1. Assign yourself the permission set: `sf org assign permset -n HeadlessToolkitManage -o <alias>`. Users who only sign in do not need it.
+2. Open **Headless Toolkit** from the App Launcher and choose **Register an agent**.
+3. For claude.ai, choose **On a provider's server** and enter the redirect URL `https://claude.ai/api/mcp/auth_callback`. An agent **On a user's local machine** takes only a `localhost` address.
+4. Optionally pick a permission set that limits who can use the agent.
+5. Open the agent under **Agent Identity** and copy its consumer key, for claude.ai also the consumer secret.
+
+Then add a custom connector in Claude with the server URL and these values. In production, Salesforce requires usage-based billing for this ([setup guide](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html)).
 
 ## Documentation
 
