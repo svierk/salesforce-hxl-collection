@@ -19,3 +19,11 @@ force-app/main/default/data/
 # Agent Script publish output
 **/aiAgents/**
 **/aiAgentDefinitionVersions/**
+
+# The sign-in app for MCP clients. scripts/setup.mjs deploys it on its own,
+# because orgs reject new apps with the MCP scope since December 2026. Keep the
+# files here: moved out of the package directory, the next deploy without a
+# scope would delete the app from orgs that track source, and it could not be
+# created again.
+**/externalClientApps/hxlCollectionMcp*
+**/extlClntApp*/hxlCollectionMcp*

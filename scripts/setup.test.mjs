@@ -4,6 +4,7 @@ import {
   isProduction,
   latestBundle,
   parseArgs,
+  rejectsMcpScope,
   sameAgentScript,
   serverUrl,
   trustedUrlXml,
@@ -33,9 +34,18 @@ test('production is neither sandbox, scratch nor Developer Edition', () => {
   );
 });
 
-test('server URL has the sandbox path for sandboxes and scratch orgs', () => {
-  assert.equal(serverUrl('s', true), 'https://api.salesforce.com/platform/mcp/v1/sandbox/custom/s');
-  assert.equal(serverUrl('s', false), 'https://api.salesforce.com/platform/mcp/v1/custom/s');
+test("server URL contains the org's My Domain", () => {
+  const base = 'https://api.salesforce.com/platform/mcp/v1/d';
+  const url = (host) => serverUrl('s', `https://${host}.my.salesforce.com`);
+  assert.equal(url('acme-dev-ed.scratch'), `${base}/acme-dev-ed/scratch/custom/s`);
+  assert.equal(url('acme--qa.sandbox'), `${base}/acme--qa/sandbox/custom/s`);
+  assert.equal(url('acme-dev-ed.develop'), `${base}/acme-dev-ed/develop/custom/s`);
+});
+
+test('only the rejected MCP scope is skipped, not any failed deploy', () => {
+  const problem = "ExtlClntAppOauthSettings x: You can't add the MCP OAuth scope to this external client app.";
+  assert.equal(rejectsMcpScope(`sf project deploy start: undefined\n    ${problem}`), true);
+  assert.equal(rejectsMcpScope('sf project deploy start: The OAuth settings are missing'), false);
 });
 
 test('latest bundle is the highest version of the agent only', () => {

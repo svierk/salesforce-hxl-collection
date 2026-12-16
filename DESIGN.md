@@ -52,7 +52,7 @@ salesforce-hxl-collection/
 │   │   └── HxlSampleTestData.cls + *Test.cls ✓  # incl. a user without access
 │   ├── mcpServerDefinitions/
 │   │   └── hxlCollectionSamples ✓            # four tools, three resources
-│   ├── externalClientApps/ + extlClntApp*/ ✓ # hxlCollectionMcp: PKCE, scopes MCP and RefreshToken
+│   ├── externalClientApps/ + extlClntApp*/ ✓ # hxlCollectionMcp: PKCE, scopes MCP and RefreshToken; in .forceignore, deployed by setup.mjs where the org still accepts it
 │   └── permissionsets/
 │       └── HXL_Collection_Samples ✓
 ├── agent/                                    # third package directory - its permission set deploys after the publish
@@ -63,7 +63,7 @@ salesforce-hxl-collection/
 ├── scripts/
 │   ├── apex/seed-samples.apex ✓              # sample accounts and opportunities, safe to run again
 │   ├── generate-view-types.mjs ✓             # the three Lightning types per view from the widget schema; --check for CI
-│   ├── setup.mjs + setup.test.mjs ✓          # org check → HXL → deploy → permission sets → data → Trusted URL → agent → MCP server; safe to run again
+│   ├── setup.mjs + setup.test.mjs ✓          # org check → HXL → deploy → permission sets → data → Trusted URL → agent → MCP server → sign-in app; safe to run again
 │   ├── new-tool.mjs                          # writes a tool's class, test and server entry for a chosen view
 │   ├── check-readmes.mjs                     # like the LWC collection
 │   └── docs/generate.mjs                     # READMEs + screenshots → docs/widgets/*.md

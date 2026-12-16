@@ -6,7 +6,8 @@
 //   node scripts/setup.mjs --target-org <alias> --scratch --dev-hub <hub> [--days 7]
 //
 // Steps: org check → HXL on → deploy collection and samples → permission sets
-// → sample data → Trusted URL for My Domain → agent → MCP server → summary.
+// → sample data → Trusted URL for My Domain → agent → MCP server → sign-in app
+// → summary.
 //
 // Options:
 //   --scratch             create the scratch org <alias> from config/project-scratch-def.json if it does not exist
@@ -30,6 +31,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const AGENT = 'HXL_Samples_Assistant';
 const SERVER = 'hxlCollectionSamples';
 const OAUTH_SETTINGS = 'hxlCollectionMcp_glbloauth';
+const SIGN_IN_FOLDERS = [
+  'externalClientApps',
+  'extlClntAppGlobalOauthSets',
+  'extlClntAppOauthPolicies',
+  'extlClntAppOauthSettings',
+  'extlClntAppPolicies'
+];
 const TRUSTED_URL = 'HxlCollection_MyDomain';
 const PERMISSION_SETS = ['HXL_Collection_User', 'HXL_Collection_Samples'];
 const AGENT_PERMISSION_SET = 'HXL_Samples_Assistant_Access';
@@ -59,9 +67,15 @@ export function isProduction(org) {
   return !org.IsSandbox && !org.TrialExpirationDate && org.OrganizationType !== 'Developer Edition';
 }
 
-/** Sandboxes and scratch orgs (IsSandbox) use the sandbox path of the hosted MCP server. */
-export function serverUrl(name, isSandbox) {
-  return `https://api.salesforce.com/platform/mcp/v1/${isSandbox ? 'sandbox/' : ''}custom/${name}`;
+/** The URL contains the org's My Domain: the host without .my.salesforce.com, with dots as slashes. */
+export function serverUrl(name, instanceUrl) {
+  const myDomain = new URL(instanceUrl).hostname.replace(/\.my\.salesforce\.com$/, '').replaceAll('.', '/');
+  return `https://api.salesforce.com/platform/mcp/v1/d/${myDomain}/custom/${name}`;
+}
+
+/** Orgs accept no new External Client App with the MCP scope since December 2026. */
+export function rejectsMcpScope(message) {
+  return message.includes('MCP OAuth scope');
 }
 
 /** The newest published version of an agent among the org's AiAuthoringBundle names (<Agent>_<N>). */
@@ -412,39 +426,61 @@ function main(argv) {
     return 'activated';
   });
 
-  let clientId;
-  const dir = mkdtempSync(join(tmpdir(), 'hxl-eca-'));
-  try {
-    sf(
-      [
-        'project',
-        'retrieve',
-        'start',
-        '--metadata',
-        `ExtlClntAppGlobalOauthSettings:${OAUTH_SETTINGS}`,
-        '--target-metadata-dir',
-        dir,
-        '--unzip',
-        '--target-org',
-        org
-      ],
-      { cwd: dir }
-    );
-    const file = findFile(dir, '.ecaGlblOauth');
-    clientId = file && readFileSync(file, 'utf8').match(/<consumerKey>\s*([^<\s]+)\s*<\/consumerKey>/)?.[1];
-  } catch {
-    clientId = undefined;
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  // 9. The sign-in app. An app the org already has stays untouched - it could
+  //    not be created again. The .forceignore keeps it out of the samples
+  //    deploy, so it is deployed from a temporary project.
+  const readClientId = () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hxl-eca-'));
+    try {
+      sf(
+        [
+          'project',
+          'retrieve',
+          'start',
+          '--metadata',
+          `ExtlClntAppGlobalOauthSettings:${OAUTH_SETTINGS}`,
+          '--target-metadata-dir',
+          dir,
+          '--unzip',
+          '--target-org',
+          org
+        ],
+        { cwd: dir }
+      );
+      const file = findFile(dir, '.ecaGlblOauth');
+      return file && readFileSync(file, 'utf8').match(/<consumerKey>\s*([^<\s]+)\s*<\/consumerKey>/)?.[1];
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  let clientId = readClientId();
+  let signIn = true;
+  step('sign-in app for MCP clients', () => {
+    if (clientId) return 'exists';
+    const dir = tempProject('hxl-signin-');
+    try {
+      for (const folder of SIGN_IN_FOLDERS) {
+        cpSync(join(ROOT, 'samples', 'main', 'default', folder), join(dir, 'force-app', 'main', 'default', folder), {
+          recursive: true
+        });
+      }
+      deploy('force-app', org, dir);
+    } catch (error) {
+      if (!(error instanceof SetupError) || !rejectsMcpScope(error.message)) throw error;
+      signIn = false;
+      return 'not created - this org accepts no new External Client App with the MCP scope';
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    clientId = readClientId();
+    return 'created';
+  });
 
   console.log(`
 Ready: ${args.targetOrg}
-  MCP server:       ${serverUrl(SERVER, orgInfo.IsSandbox)}${active === 'active' || active === 'activated' ? '' : '  (not active)'}
-  OAuth client ID:  ${clientId ?? '(not readable - see External Client App Manager)'}
-  Sign in at:       ${orgInfo.IsSandbox ? 'test.salesforce.com' : 'login.salesforce.com'}
-  Agentforce:       open the org and ask the ${AGENT.replaceAll('_', ' ')} for "Top accounts in Retail"
-A new External Client App can take up to 30 minutes before sign-in works.`);
+  MCP server:       ${serverUrl(SERVER, display.instanceUrl)}${active === 'active' || active === 'activated' ? '' : '  (not active)'}
+  OAuth client ID:  ${signIn ? (clientId ?? '(not readable - see External Client App Manager)') : 'none - register the client as an agent, see "Connect Claude" in the README'}
+  Agentforce:       open the org and ask the ${AGENT.replaceAll('_', ' ')} for "Top accounts in Retail"${signIn ? '\nA new External Client App can take up to 30 minutes before sign-in works.' : ''}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
