@@ -24,6 +24,6 @@
   "devDependencies": {
     "@prettier/plugin-xml": "^3.4.2",
     "prettier": "^3.10.3",
-    "prettier-plugin-apex": "^2.4.0"
+    "prettier-plugin-apex": "^3.0.0"
   }
 }
